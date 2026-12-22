@@ -447,34 +447,54 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 }
 
 
-/* Make the Instagram destination easy to recognize without overpowering the contact section */
-.contact a.cta[href*="instagram.com"]{
+/* Distinct Instagram glyph tile beside a clean, clickable label bar */
+.contact a.instagram-link{
   display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
+  align-items:stretch;
+  gap:9px;
   margin-top:22px;
-  padding:16px 24px;
+  padding:0;
+  border:0;
+  background:none;
   color:#c4e4e1;
+  text-decoration:none;
+  letter-spacing:0;
+  box-shadow:none;
+}
+.instagram-link .instagram-mark{
+  width:48px;
+  min-width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(151,211,207,.82);
+  border-radius:5px;
+  background:rgba(103,164,160,.12);
+}
+.instagram-link .instagram-mark svg{width:25px;height:25px;display:block}
+.instagram-link .instagram-label{
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  padding:0 19px;
   border:1px solid rgba(151,211,207,.78);
+  border-radius:3px;
   background:rgba(103,164,160,.10);
+  color:#c4e4e1;
   font-size:11px;
   font-weight:500;
   letter-spacing:.14em;
+  text-transform:uppercase;
   text-shadow:0 1px 8px rgba(0,0,0,.45);
-  box-shadow:0 0 0 1px rgba(151,211,207,.08),0 8px 24px rgba(0,0,0,.16);
 }
-.contact a.cta[href*="instagram.com"]:before{
-  content:"◎";
-  font-size:20px;
-  line-height:1;
-  letter-spacing:0;
-}
-.contact a.cta[href*="instagram.com"]:hover{
+.contact a.instagram-link:hover .instagram-mark,
+.contact a.instagram-link:hover .instagram-label{
   color:#071016;
   background:#c4e4e1;
   border-color:#c4e4e1;
 }
+.contact a.instagram-link:hover .instagram-mark svg{stroke:#071016}
+
 
 </style>
 </head>
@@ -521,7 +541,7 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 <a class="tile" href="#" data-full="https://static.wixstatic.com/media/9cc2f3_280ca707b0994fbe911e2d1bd6100fb8~mv2.jpeg"><img loading="lazy" src="https://static.wixstatic.com/media/9cc2f3_280ca707b0994fbe911e2d1bd6100fb8~mv2.jpeg" alt="Underwater photography by Aqualight Photography, image 9"></a>
 </div></section>
 
-<section class="contact wrap" id="contact"><div class="eyebrow">Contact</div><h2>Get in touch.</h2><p>Chris Alleman</p><p><a href="tel:+18502386483">850-238-6483</a></p><a class="cta" href="https://www.instagram.com/aqualightphotography/" target="_blank" rel="noopener">Follow on Instagram · @aqualightphotography</a></section>
+<section class="contact wrap" id="contact"><div class="eyebrow">Contact</div><h2>Get in touch.</h2><p>Chris Alleman</p><p><a href="tel:+18502386483">850-238-6483</a></p><a class="cta instagram-link" href="https://www.instagram.com/aqualightphotography/" target="_blank" rel="noopener" aria-label="Follow Aqualight Photography on Instagram"><span class="instagram-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c4e4e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.6" r=".8" fill="#c4e4e1" stroke="none"/></svg></span><span class="instagram-label">Follow on Instagram&nbsp; · &nbsp;@aqualightphotography</span></a></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 Aqualight Photography</span><span>Florida · Underwater portraits & photography</span></div></footer>
 
