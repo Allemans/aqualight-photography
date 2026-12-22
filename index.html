@@ -229,6 +229,24 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
 const soundtrack=document.getElementById("site-audio");
 const startSound=document.getElementById("hero-sound-start");
 const soundControl=document.getElementById("sound-control");
+
+// The first touch anywhere in the opening mobile viewport should unlock sound,
+// including a swipe that starts on either the upper or lower photograph.
+let firstScreenTouchHandled=false;
+document.addEventListener("touchstart",e=>{
+  if(firstScreenTouchHandled || !soundtrack.paused)return;
+  firstScreenTouchHandled=true;
+  soundtrack.play().then(()=>{
+    soundControl.hidden=false;
+    soundControl.textContent="Sound on";
+    soundControl.setAttribute("aria-label","Mute background music");
+  }).catch(()=>{
+    firstScreenTouchHandled=false;
+    soundControl.hidden=false;
+    soundControl.textContent="Tap for sound";
+    soundControl.setAttribute("aria-label","Enable background music");
+  });
+},{passive:true,capture:true});
 startSound.addEventListener("click",async()=>{try{await soundtrack.play();soundControl.hidden=false;soundControl.textContent="Sound on";soundControl.setAttribute("aria-label","Mute background music");}catch(err){soundControl.hidden=false;soundControl.textContent="Tap for sound";}document.getElementById("work").scrollIntoView({behavior:"smooth",block:"start"});});
 const introActivation=document.querySelector(".intro");
 if(introActivation){
