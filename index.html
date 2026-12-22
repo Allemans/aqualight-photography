@@ -217,6 +217,29 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
   .hero-copy,.intro>div,.intro .session-details{transform:none!important;will-change:auto}
 }
 
+
+/* Stronger separation and visible, page-wide typographic parallax */
+.hero h1{
+  text-shadow:
+    0 2px 2px rgba(0,0,0,.72),
+    0 5px 12px rgba(0,0,0,.72),
+    0 14px 30px rgba(0,0,0,.62),
+    0 28px 55px rgba(0,0,0,.38);
+  filter:drop-shadow(0 5px 10px rgba(0,0,0,.55));
+}
+.hero-copy .eyebrow,.hero-copy p,.hero-copy .cta,
+.intro .eyebrow,.intro p,
+.section-head .eyebrow,.section-head h2,.section-head p,
+.tile-label,.contact .eyebrow,.contact h2,.contact p,.contact .cta,
+.brand,.nav a,.foot span{
+  will-change:transform;
+  text-shadow:0 2px 5px rgba(0,0,0,.62),0 8px 20px rgba(0,0,0,.34);
+}
+.hero-copy .eyebrow,.intro .eyebrow,.section-head .eyebrow,.contact .eyebrow{
+  text-shadow:0 2px 7px rgba(0,0,0,.8),0 0 18px rgba(125,202,203,.2);
+}
+.tile-label{ text-shadow:0 2px 5px rgba(0,0,0,.9),0 5px 16px rgba(0,0,0,.72); }
+
 </style>
 </head>
 <body>
@@ -353,26 +376,32 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
 (()=> {
  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reduce)return;
- const hero=document.querySelector(".hero");
- const heroCopy=document.querySelector(".hero-copy");
- const intro=document.querySelector(".intro");
- if(!hero||!heroCopy||!intro)return;
+ const selectors=[
+  ".brand",".nav a",
+  ".hero-copy .eyebrow",".hero h1",".hero-copy p",".hero-copy .cta",
+  ".intro .eyebrow",".intro p",
+  ".section-head .eyebrow",".section-head h2",".section-head p",
+  ".tile-label",
+  ".statement h2",".statement p",
+  ".contact .eyebrow",".contact h2",".contact p",".contact .cta",
+  ".foot span"
+ ];
+ const nodes=[...new Set(selectors.flatMap(s=>[...document.querySelectorAll(s)]))];
+ // Each text layer gets a distinct drift rate; the photo and page flow remain independent.
+ nodes.forEach((el,i)=>{el.dataset.typeDrift=(.075+(i%5)*.026).toFixed(3)});
  let queued=false;
- const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const update=()=>{
-   const heroDistance=clamp(window.scrollY,0,hero.offsetHeight);
-   heroCopy.style.transform="translate3d(0,"+(-heroDistance*.035)+"px,0)";
-   const introRect=intro.getBoundingClientRect();
-   const introDrift=clamp((window.innerHeight-introRect.top)*.022,0,22);
-   intro.querySelectorAll(":scope > div").forEach((el,i)=>{
-     el.style.transform="translate3d(0,"+(introDrift*(i===0?.72:1))+"px,0)";
-   });
-   queued=false;
+  const y=window.scrollY;
+  nodes.forEach(el=>{
+   const rate=Number(el.dataset.typeDrift)||.1;
+   el.style.transform="translate3d(0,"+(y*rate)+"px,0)";
+  });
+  queued=false;
  };
  const requestUpdate=()=>{
-   if(queued)return;
-   queued=true;
-   requestAnimationFrame(update);
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(update);
  };
  window.addEventListener("scroll",requestUpdate,{passive:true});
  window.addEventListener("resize",requestUpdate,{passive:true});
