@@ -233,10 +233,13 @@ startSound.addEventListener("click",async()=>{try{await soundtrack.play();soundC
 const introActivation=document.querySelector(".intro");
 if(introActivation){
   introActivation.style.cursor="pointer";
-  introActivation.addEventListener("click",e=>{
+  const activateIntroSound=e=>{
     if(e.target.closest("a,button"))return;
     startSound.click();
-  });
+  };
+  // Start on first finger contact, including when a scroll begins on this photo.
+  introActivation.addEventListener("touchstart",activateIntroSound,{passive:true});
+  introActivation.addEventListener("click",activateIntroSound);
 }
 soundControl.addEventListener("click",()=>{soundtrack.muted=!soundtrack.muted;soundControl.textContent=soundtrack.muted?"Sound off":"Sound on";soundControl.setAttribute("aria-label",soundtrack.muted?"Unmute background music":"Mute background music");});
 </script>
