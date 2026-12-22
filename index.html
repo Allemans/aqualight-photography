@@ -223,10 +223,14 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
  control.addEventListener("click",e=>{
    e.preventDefault();
    e.stopPropagation();
+   e.stopImmediatePropagation();
    if(audio.paused){play();return;}
-   audio.muted=!audio.muted;
-   update();
+   audio.pause();
+   control.textContent="Sound off";
+   control.setAttribute("aria-label","Resume background music");
  });
+ audio.addEventListener("play",()=>{control.hidden=false;control.textContent="Sound on";control.setAttribute("aria-label","Pause background music");});
+ audio.addEventListener("pause",()=>{control.textContent="Sound off";control.setAttribute("aria-label","Resume background music");});
  const intro=document.querySelector(".intro");
  const hero=document.querySelector(".hero");
  const unlockFromGesture=()=>{if(audio.paused)play();};
