@@ -569,11 +569,13 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 
 
 
-/* Dark square-pixel breakup at the viewport edges */
-#edge-pixel-field{position:fixed;inset:0;z-index:17;pointer-events:none;overflow:hidden}
-#edge-pixel-field canvas{display:block;width:100%;height:100%}
-@media(prefers-reduced-motion:reduce){#edge-pixel-field{display:none}}
-
+/* True image-surface pixel dissolve: canvases sit on the photographs, not over the page */
+#edge-pixel-field{display:none}
+.photo-pixel-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.hero-photo,.grid .tile,.intro{position:relative}
+.hero-photo{z-index:0}
+.grid .tile,.intro{isolation:isolate}
+@media(prefers-reduced-motion:reduce){.photo-pixel-layer{display:none}}
 </style>
 </head>
 <body>
@@ -738,66 +740,49 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
   queued=true;
   requestAnimationFrame(update);
  };
- window.addEventListener("scroll",requestUpdate,{passive:true});
- window.addEventListener("resize",requestUpdate,{passive:true});
- update();
-})();
-</script>
-
-
-<script>
+ window.addEventListener("scrol<script>
 (()=> {
  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reduce)return;
- const sections=[...document.querySelectorAll("main > section, .hero, footer")];
- const field=document.createElement("div");
- field.id="edge-pixel-field";
- field.setAttribute("aria-hidden","true");
- const canvas=document.createElement("canvas");
- field.appendChild(canvas);
- document.body.appendChild(field);
- const ctx=canvas.getContext("2d",{alpha:true});
- let queued=false,cols=0,rows=0,dpr=1;
- const cell=7;
- function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  const w=window.innerWidth,h=window.innerHeight;
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  cols=Math.ceil(w/cell);rows=Math.ceil(h/cell);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  draw();
+ const cell=7,band=155,entries=[];
+ function attach(source,parent){
+  if(!source||!parent)return;
+  const canvas=document.createElement("canvas");canvas.className="photo-pixel-layer";canvas.setAttribute("aria-hidden","true");parent.appendChild(canvas);
+  const ctx=canvas.getContext("2d",{alpha:true}),sample=document.createElement("canvas"),sampleCtx=sample.getContext("2d",{willReadFrequently:true});
+  const image=new Image(),entry={canvas,ctx,sample,sampleCtx,parent,image:null,ready:false};entries.push(entry);
+  image.crossOrigin="anonymous";image.onload=()=>{entry.ready=true;entry.image=image;render()};image.onerror=()=>canvas.remove();image.src=source;
  }
- function hash(x,y){let n=(x*374761393+y*668265263)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295}
- function draw(){
-  const w=window.innerWidth,h=window.innerHeight,band=Math.max(88,Math.min(150,h*.15));
-  let top=0,bottom=0;
-  sections.forEach(el=>{
-   const r=el.getBoundingClientRect();
-   top=Math.max(top,Math.max(0,Math.min(1,(band-r.top)/band)));
-   bottom=Math.max(bottom,Math.max(0,Math.min(1,(r.bottom-(h-band))/band)));
-  });
-  ctx.clearRect(0,0,w,h);
-  for(let y=0;y<rows;y++){
-   const py=y*cell+cell/2;
-   const topZone=Math.max(0,1-py/band)*top;
-   const bottomZone=Math.max(0,1-(h-py)/band)*bottom;
-   const strength=Math.max(topZone,bottomZone);
-   if(strength<=0)continue;
-   for(let x=0;x<cols;x++){
-    const noise=hash(x,y);
-    const threshold=Math.pow(strength,1.35)*.94;
-    if(noise>threshold)continue;
-    const alpha=Math.min(.98,(strength*.42)+(noise*.22));
-    const size=cell*(.55+hash(x+19,y+31)*.45);
-    ctx.fillStyle="rgba(2,8,12,"+alpha.toFixed(3)+")";
-    ctx.fillRect(x*cell,y*cell,size,size);
-   }
-  }
-  queued=false;
+ const hero=document.querySelector(".hero-photo img");if(hero)attach(hero.currentSrc||hero.src,hero.parentElement);
+ document.querySelectorAll(".grid .tile img").forEach(img=>attach(img.currentSrc||img.src,img.parentElement));
+ const intro=document.querySelector(".intro");if(intro)attach("https://static.wixstatic.com/media/9cc2f3_ef93cec0d5e74fecad2076c208b4de31~mv2.jpg",intro);
+ let queued=false;
+ function hash(x,y){let n=(x*374761393+y*668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295}
+ function render(){
+  const vh=innerHeight;
+  entries.forEach(e=>{
+   if(!e.ready)return;const r=e.parent.getBoundingClientRect(),w=e.parent.clientWidth,h=e.parent.clientHeight;if(!w||!h)return;
+   const dpr=Math.min(devicePixelRatio||1,1.5);e.canvas.width=Math.round(w*dpr);e.canvas.height=Math.round(h*dpr);e.canvas.style.width=w+"px";e.canvas.style.height=h+"px";e.ctx.setTransform(dpr,0,0,dpr,0,0);e.ctx.clearRect(0,0,w,h);
+   const cols=Math.ceil(w/cell),rows=Math.ceil(h/cell);e.sample.width=cols;e.sample.height=rows;
+   try{
+    e.sampleCtx.clearRect(0,0,cols,rows);e.sampleCtx.drawImage(e.image,0,0,cols,rows);const pixels=e.sampleCtx.getImageData(0,0,cols,rows).data;
+    for(let y=0;y<rows;y++){
+     const screenY=r.top+(y+.5)*cell,edge=Math.max(0,Math.max(1-screenY/band,1-(vh-screenY)/band));if(edge<=0)continue;
+     const dissolve=Math.min(.99,Math.pow(edge,1.25)*.96);
+     for(let x=0;x<cols;x++){
+      const i=(y*cols+x)*4,noise=hash(x+Math.floor(r.left/cell),y+Math.floor(r.top/cell)),px=x*cell,py=y*cell;
+      if(noise<dissolve){e.ctx.fillStyle="#02080c";e.ctx.fillRect(px,py,cell+.4,cell+.4)}
+      else{e.ctx.fillStyle="rgb("+pixels[i]+","+pixels[i+1]+","+pixels[i+2]+")";e.ctx.fillRect(px,py,cell+.4,cell+.4)}
+     }
+    }
+   }catch(err){e.canvas.style.display="none"}
+  });queued=false;
  }
- function schedule(){if(queued)return;queued=true;requestAnimationFrame(draw)}
- window.addEventListener("scroll",schedule,{passive:true});
- window.addEventListener("resize",resize,{passive:true});
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(render)}
+ addEventListener("scroll",schedule,{passive:true});addEventListener("resize",schedule,{passive:true});addEventListener("orientationchange",schedule,{passive:true});
+ if("ResizeObserver"in window){const ro=new ResizeObserver(schedule);entries.forEach(e=>ro.observe(e.parent))}
+ render();
+})();
+</script>"resize",resize,{passive:true});
  window.addEventListener("orientationchange",resize,{passive:true});
  resize();
 })();
