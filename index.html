@@ -294,6 +294,22 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
  .gallery .grid{margin-top:0}
 }
 
+
+/* Correct the dimensional headline lighting: bright upper face, dark lower/rear edge */
+.hero h1{
+  background:linear-gradient(180deg,#f7faf7 0%,#e5eeea 42%,#b9c9c5 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:#eef4f1;
+  text-shadow:
+    0 -1px 0 rgba(255,255,255,.38),
+    0 1px 0 rgba(16,28,32,.5),
+    0 3px 4px rgba(0,0,0,.48),
+    0 7px 12px rgba(0,0,0,.28);
+  filter:none;
+}
+
 </style>
 </head>
 <body>
