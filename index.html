@@ -496,6 +496,42 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 .contact a.instagram-link:hover .instagram-mark svg{stroke:#071016}
 
 
+
+/* Compact Instagram link: icon has no tile, and the label stays neatly sized */
+.contact a.instagram-link{
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+}
+.instagram-link .instagram-mark{
+  width:48px;
+  min-width:48px;
+  height:48px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  padding:0;
+}
+.instagram-link .instagram-mark svg{
+  width:44px;
+  height:44px;
+}
+.instagram-link .instagram-label{
+  min-height:48px;
+  max-width:250px;
+  padding:0 15px;
+  font-size:10px;
+  line-height:1.5;
+  letter-spacing:.10em;
+  text-align:center;
+}
+@media(max-width:760px){
+ .contact a.instagram-link{gap:8px}
+ .instagram-link .instagram-mark{width:44px;min-width:44px;height:48px}
+ .instagram-link .instagram-mark svg{width:42px;height:42px}
+ .instagram-link .instagram-label{max-width:235px;padding:0 12px;font-size:9px;letter-spacing:.085em}
+}
+
 </style>
 </head>
 <body>
