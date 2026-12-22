@@ -201,31 +201,22 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
 (()=>{
  const audio=document.getElementById("site-soundtrack");
  const control=document.getElementById("sound-control");
- const startButton=document.getElementById("hero-sound-start");
- const work=document.getElem<script>
-(()=>{
- const audio=document.getElementById("site-soundtrack");
- const control=document.getElementById("sound-control");
- let attempted=false;
  audio.volume=0.7;
  const update=()=>{
    const muted=audio.muted;
    control.textContent=muted?"Unmute":"Mute";
    control.setAttribute("aria-label",muted?"Unmute background music":"Mute background music");
  };
- const startOnScroll=()=>{
-   if(attempted)return;
-   attempted=true;
-   audio.play().then(()=>{
-     control.hidden=false;
-     update();
-   }).catch(()=>{
-     attempted=false;
-   });
+ const startFromGesture=()=>{
+   if(!audio.paused)return;
+   audio.play().then(()=>{control.hidden=false;update();}).catch(()=>{});
  };
- // Start on the user's first actual scroll gesture; do not navigate or scroll programmatically.
- document.addEventListener("touchmove",startOnScroll,{passive:true,once:true});
- document.addEventListener("wheel",startOnScroll,{passive:true,once:true});
+ // Start playback on the first touch that can begin scrolling, without moving the page.
+ document.addEventListener("touchstart",e=>{
+   if(e.target.closest("#sound-control, a, button"))return;
+   startFromGesture();
+ },{passive:true});
+ document.addEventListener("wheel",startFromGesture,{passive:true});
  control.addEventListener("pointerdown",e=>e.stopPropagation(),{capture:true});
  control.addEventListener("touchstart",e=>e.stopPropagation(),{capture:true,passive:true});
  control.addEventListener("click",e=>{
@@ -235,10 +226,9 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
    audio.muted=!audio.muted;
    update();
  });
- audio.addEventListener("play",()=>{
-   control.hidden=false;
-   update();
- });
+ audio.addEventListener("play",()=>{control.hidden=false;update();});
  audio.addEventListener("volumechange",update);
 })();
 </script>
+</body>
+</html>
