@@ -26,16 +26,44 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
   overflow:hidden;
   width:min(760px,100%);
   margin:0 auto;
-  padding:76px 24px 68px;
-  background-image:linear-gradient(180deg,rgba(3,10,15,.72),rgba(3,10,15,.78)),url("https://static.wixstatic.com/media/9cc2f3_b3ed6ce44e524e499aae15bc18c5a616~mv2.png");
+  padding:0 24px;
+  background-image:linear-gradient(180deg,rgba(3,10,15,.38),rgba(3,10,15,.44)),url("https://static.wixstatic.com/media/9cc2f3_b3ed6ce44e524e499aae15bc18c5a616~mv2.png");
   background-size:cover;
   background-position:center 34%;
   border:1px solid rgba(220,245,241,.12);
 }
-.booking-panel .eyebrow,.booking-panel h2,.booking-panel p{position:relative;z-index:1}
+.booking-title{
+  padding:58px 18px 34px;
+}
+.booking-title h2{
+  margin:14px 0 0;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:clamp(40px,6vw,66px);
+  font-weight:500;
+  letter-spacing:-.045em;
+}
+.booking-details{
+  width:min(460px,100%);
+  margin:0 auto 42px;
+  padding:22px 18px 24px;
+  background:rgba(3,10,15,.40);
+  border:1px solid rgba(220,245,241,.15);
+}
+.booking-details p{
+  margin:8px 0;
+  color:#f0f4f1;
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:700;
+  letter-spacing:.025em;
+}
+.booking-details .booking-name{font-size:clamp(22px,3vw,28px)}
+.booking-details .booking-phone{font-size:clamp(21px,2.8vw,26px)}
+.booking-details .booking-phone a{color:inherit}
 .contact a.instagram-link{margin-top:34px}
 @media(max-width:760px){
- .booking-panel{padding:70px 18px 62px;background-position:center 34%}
+ .booking-panel{padding:0;background-position:center 34%}
+ .booking-title{padding:58px 14px 30px}
+ .booking-details{margin-bottom:36px;padding:20px 12px 22px}
  .contact a.instagram-link{margin-top:30px}
 }footer{border-top:1px solid var(--line);padding:25px 0;color:#839496;font-size:9px;letter-spacing:.17em;text-transform:uppercase}.foot{display:flex;justify-content:space-between;gap:20px}
 .lightbox{position:fixed;inset:0;background:rgba(0,5,8,.94);z-index:20;display:none;align-items:center;justify-content:center;padding:30px}.lightbox.open{display:flex}.lightbox img{width:auto;height:auto;max-width:92vw;max-height:88vh;object-fit:contain}.close{position:absolute;right:24px;top:18px;background:none;border:0;color:white;font-size:34px;cursor:pointer}
@@ -630,7 +658,7 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 <a class="tile" href="#" data-full="https://static.wixstatic.com/media/9cc2f3_280ca707b0994fbe911e2d1bd6100fb8~mv2.jpeg"><img loading="lazy" src="https://static.wixstatic.com/media/9cc2f3_280ca707b0994fbe911e2d1bd6100fb8~mv2.jpeg" alt="Underwater photography by Aqualight Photography, image 9"></a>
 </div></section>
 
-<section class="contact wrap" id="contact"><div class="booking-panel"><div class="eyebrow">Contact</div><h2>Bookings</h2><p>Chris Alleman</p><p><a href="tel:+18502386483">850-238-6483</a></p></div><a class="cta instagram-link" href="https://www.instagram.com/aqualightphotography/" target="_blank" rel="noopener" aria-label="Follow Aqualight Photography on Instagram"><span class="instagram-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c4e4e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.6" r=".8" fill="#c4e4e1" stroke="none"/></svg></span><span class="instagram-label">Follow on Instagram&nbsp; · &nbsp;@aqualightphotography</span></a></section>
+<section class="contact wrap" id="contact"><div class="booking-panel"><div class="booking-title"><div class="eyebrow">Contact</div><h2>Bookings</h2></div><div class="booking-details"><p class="booking-name">Chris Alleman</p><p class="booking-phone"><a href="tel:+18502386483">850-238-6483</a></p></div></div><a class="cta instagram-link" href="https://www.instagram.com/aqualightphotography/" target="_blank" rel="noopener" aria-label="Follow Aqualight Photography on Instagram"><span class="instagram-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c4e4e1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.6" cy="6.6" r=".8" fill="#c4e4e1" stroke="none"/></svg></span><span class="instagram-label">Follow on Instagram&nbsp; · &nbsp;@aqualightphotography</span></a></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 Aqualight Photography</span><span>Florida · Underwater portraits & photography</span></div></footer>
 
