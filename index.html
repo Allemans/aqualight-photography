@@ -108,6 +108,37 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 
 /* Minimal transparent soundtrack invitation */
 .sound-entry{display:inline-flex;align-items:center;gap:12px;margin:22px 0 0 18px;padding:12px 0;border:0;background:transparent;color:rgba(239,247,245,.9);font:10px Arial,Helvetica,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}.sound-entry-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(232,240,237,.72);border-radius:50%;font-size:11px;padding-left:2px;transition:background .25s,color .25s}.sound-entry:hover .sound-entry-icon{background:rgba(232,240,237,.9);color:#071016}#sound-control{position:fixed;right:22px;bottom:20px;z-index:30;border:1px solid rgba(220,245,241,.42);border-radius:999px;background:rgba(5,16,22,.58);backdrop-filter:blur(8px);color:#e8f0ed;padding:9px 13px;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}#sound-control[hidden]{display:none}@media(max-width:760px){.sound-entry{margin:16px 0 0;display:flex}}
+
+/* Mobile header spacing and readable contact number */
+@media(max-width:760px){
+  header{
+    height:auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:12px;
+    padding:16px 22px 14px;
+    background:linear-gradient(180deg,rgba(2,9,13,.88),rgba(2,9,13,.58));
+  }
+  .brand{font-size:13px;line-height:1.25;letter-spacing:.08em}
+  .nav{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:22px;font-size:9px;line-height:1.4;white-space:nowrap}
+  .hero-copy{padding-top:112px}
+  .contact p a[href^="tel:"]{
+    display:inline-block;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:20px;
+    font-weight:400;
+    line-height:1.5;
+    letter-spacing:.045em;
+    font-variant-numeric:lining-nums tabular-nums;
+  }
+}
+@media(max-width:380px){
+  .nav{gap:15px;font-size:8px;letter-spacing:.12em}
+}
+
 </style>
 </head>
 <body>
