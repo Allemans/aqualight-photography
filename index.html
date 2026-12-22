@@ -230,6 +230,14 @@ const soundtrack=document.getElementById("site-audio");
 const startSound=document.getElementById("hero-sound-start");
 const soundControl=document.getElementById("sound-control");
 startSound.addEventListener("click",async()=>{try{await soundtrack.play();soundControl.hidden=false;soundControl.textContent="Sound on";soundControl.setAttribute("aria-label","Mute background music");}catch(err){soundControl.hidden=false;soundControl.textContent="Tap for sound";}document.getElementById("work").scrollIntoView({behavior:"smooth",block:"start"});});
+const introActivation=document.querySelector(".intro");
+if(introActivation){
+  introActivation.style.cursor="pointer";
+  introActivation.addEventListener("click",e=>{
+    if(e.target.closest("a,button"))return;
+    startSound.click();
+  });
+}
 soundControl.addEventListener("click",()=>{soundtrack.muted=!soundtrack.muted;soundControl.textContent=soundtrack.muted?"Sound off":"Sound on";soundControl.setAttribute("aria-label",soundtrack.muted?"Unmute background music":"Mute background music");});
 </script>
 </body></html>
