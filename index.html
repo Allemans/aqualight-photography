@@ -567,6 +567,50 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
  }
 }
 
+
+
+/* Scroll-reactive viewport edge dissolve: content fades into fine underwater pixels */
+.edge-dissolve-target{
+  -webkit-mask-image:linear-gradient(to bottom,
+    transparent 0,
+    #000 var(--edge-top,0%),
+    #000 calc(100% - var(--edge-bottom,0%)),
+    transparent 100%);
+  mask-image:linear-gradient(to bottom,
+    transparent 0,
+    #000 var(--edge-top,0%),
+    #000 calc(100% - var(--edge-bottom,0%)),
+    transparent 100%);
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+}
+#edge-pixel-field{
+  position:fixed;inset:0;z-index:17;pointer-events:none;overflow:hidden;
+}
+#edge-pixel-field .edge-band{
+  position:absolute;left:0;right:0;height:clamp(78px,12vh,138px);
+  opacity:0;transition:opacity .12s linear;
+  background-image:
+    radial-gradient(circle,rgba(191,239,231,.88) 0 1px,transparent 1.45px),
+    radial-gradient(circle,rgba(100,193,190,.56) 0 .8px,transparent 1.3px);
+  background-size:9px 9px,13px 13px;
+  background-position:0 0,4px 5px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.72) 42%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.72) 42%,transparent 100%);
+  mix-blend-mode:screen;
+}
+#edge-pixel-field .edge-band.top{top:0}
+#edge-pixel-field .edge-band.bottom{bottom:0;transform:rotate(180deg)}
+@media(max-width:760px){
+ #edge-pixel-field .edge-band{height:84px;background-size:7px 7px,11px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+ #edge-pixel-field{display:none}
+ .edge-dissolve-target{-webkit-mask-image:none;mask-image:none}
+}
+
 </style>
 </head>
 <body>
@@ -733,6 +777,49 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
  };
  window.addEventListener("scroll",requestUpdate,{passive:true});
  window.addEventListener("resize",requestUpdate,{passive:true});
+ update();
+})();
+</script>
+
+
+<script>
+(()=> {
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduce)return;
+ const sections=[...document.querySelectorAll("main > section, .hero, footer")];
+ sections.forEach(el=>el.classList.add("edge-dissolve-target"));
+ const field=document.createElement("div");
+ field.id="edge-pixel-field";
+ field.setAttribute("aria-hidden","true");
+ field.innerHTML='<span class="edge-band top"></span><span class="edge-band bottom"></span>';
+ document.body.appendChild(field);
+ const topBand=field.querySelector(".top"),bottomBand=field.querySelector(".bottom");
+ let queued=false;
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ function update(){
+  const vh=window.innerHeight||800;
+  const band=Math.max(78,Math.min(138,vh*.12));
+  let topStrength=0,bottomStrength=0;
+  sections.forEach(el=>{
+   const r=el.getBoundingClientRect();
+   const h=Math.max(1,r.height);
+   const topPx=clamp(band-r.top,0,band);
+   const bottomPx=clamp(r.bottom-(vh-band),0,band);
+   const topPct=topPx?Math.min(48,(topPx/h)*100+1):0;
+   const bottomPct=bottomPx?Math.min(48,(bottomPx/h)*100+1):0;
+   el.style.setProperty("--edge-top",topPct+"%");
+   el.style.setProperty("--edge-bottom",bottomPct+"%");
+   topStrength=Math.max(topStrength,topPx/band);
+   bottomStrength=Math.max(bottomStrength,bottomPx/band);
+  });
+  topBand.style.opacity=(topStrength*.72).toFixed(2);
+  bottomBand.style.opacity=(bottomStrength*.72).toFixed(2);
+  queued=false;
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(update)}
+ window.addEventListener("scroll",schedule,{passive:true});
+ window.addEventListener("resize",schedule,{passive:true});
+ window.addEventListener("orientationchange",schedule,{passive:true});
  update();
 })();
 </script>
