@@ -569,47 +569,10 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 
 
 
-/* Scroll-reactive viewport edge dissolve: content fades into fine underwater pixels */
-.edge-dissolve-target{
-  -webkit-mask-image:linear-gradient(to bottom,
-    transparent 0,
-    #000 var(--edge-top,0%),
-    #000 calc(100% - var(--edge-bottom,0%)),
-    transparent 100%);
-  mask-image:linear-gradient(to bottom,
-    transparent 0,
-    #000 var(--edge-top,0%),
-    #000 calc(100% - var(--edge-bottom,0%)),
-    transparent 100%);
-  -webkit-mask-repeat:no-repeat;
-  mask-repeat:no-repeat;
-  -webkit-mask-size:100% 100%;
-  mask-size:100% 100%;
-}
-#edge-pixel-field{
-  position:fixed;inset:0;z-index:17;pointer-events:none;overflow:hidden;
-}
-#edge-pixel-field .edge-band{
-  position:absolute;left:0;right:0;height:clamp(78px,12vh,138px);
-  opacity:0;transition:opacity .12s linear;
-  background-image:
-    radial-gradient(circle,rgba(191,239,231,.88) 0 1px,transparent 1.45px),
-    radial-gradient(circle,rgba(100,193,190,.56) 0 .8px,transparent 1.3px);
-  background-size:9px 9px,13px 13px;
-  background-position:0 0,4px 5px;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.72) 42%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.72) 42%,transparent 100%);
-  mix-blend-mode:screen;
-}
-#edge-pixel-field .edge-band.top{top:0}
-#edge-pixel-field .edge-band.bottom{bottom:0;transform:rotate(180deg)}
-@media(max-width:760px){
- #edge-pixel-field .edge-band{height:84px;background-size:7px 7px,11px 11px}
-}
-@media(prefers-reduced-motion:reduce){
- #edge-pixel-field{display:none}
- .edge-dissolve-target{-webkit-mask-image:none;mask-image:none}
-}
+/* Dark square-pixel breakup at the viewport edges */
+#edge-pixel-field{position:fixed;inset:0;z-index:17;pointer-events:none;overflow:hidden}
+#edge-pixel-field canvas{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){#edge-pixel-field{display:none}}
 
 </style>
 </head>
@@ -787,40 +750,56 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reduce)return;
  const sections=[...document.querySelectorAll("main > section, .hero, footer")];
- sections.forEach(el=>el.classList.add("edge-dissolve-target"));
  const field=document.createElement("div");
  field.id="edge-pixel-field";
  field.setAttribute("aria-hidden","true");
- field.innerHTML='<span class="edge-band top"></span><span class="edge-band bottom"></span>';
+ const canvas=document.createElement("canvas");
+ field.appendChild(canvas);
  document.body.appendChild(field);
- const topBand=field.querySelector(".top"),bottomBand=field.querySelector(".bottom");
- let queued=false;
- const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- function update(){
-  const vh=window.innerHeight||800;
-  const band=Math.max(78,Math.min(138,vh*.12));
-  let topStrength=0,bottomStrength=0;
+ const ctx=canvas.getContext("2d",{alpha:true});
+ let queued=false,cols=0,rows=0,dpr=1;
+ const cell=7;
+ function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=window.innerWidth,h=window.innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  cols=Math.ceil(w/cell);rows=Math.ceil(h/cell);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+ }
+ function hash(x,y){let n=(x*374761393+y*668265263)|0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295}
+ function draw(){
+  const w=window.innerWidth,h=window.innerHeight,band=Math.max(88,Math.min(150,h*.15));
+  let top=0,bottom=0;
   sections.forEach(el=>{
    const r=el.getBoundingClientRect();
-   const h=Math.max(1,r.height);
-   const topPx=clamp(band-r.top,0,band);
-   const bottomPx=clamp(r.bottom-(vh-band),0,band);
-   const topPct=topPx?Math.min(48,(topPx/h)*100+1):0;
-   const bottomPct=bottomPx?Math.min(48,(bottomPx/h)*100+1):0;
-   el.style.setProperty("--edge-top",topPct+"%");
-   el.style.setProperty("--edge-bottom",bottomPct+"%");
-   topStrength=Math.max(topStrength,topPx/band);
-   bottomStrength=Math.max(bottomStrength,bottomPx/band);
+   top=Math.max(top,Math.max(0,Math.min(1,(band-r.top)/band)));
+   bottom=Math.max(bottom,Math.max(0,Math.min(1,(r.bottom-(h-band))/band)));
   });
-  topBand.style.opacity=(topStrength*.72).toFixed(2);
-  bottomBand.style.opacity=(bottomStrength*.72).toFixed(2);
+  ctx.clearRect(0,0,w,h);
+  for(let y=0;y<rows;y++){
+   const py=y*cell+cell/2;
+   const topZone=Math.max(0,1-py/band)*top;
+   const bottomZone=Math.max(0,1-(h-py)/band)*bottom;
+   const strength=Math.max(topZone,bottomZone);
+   if(strength<=0)continue;
+   for(let x=0;x<cols;x++){
+    const noise=hash(x,y);
+    const threshold=Math.pow(strength,1.35)*.94;
+    if(noise>threshold)continue;
+    const alpha=Math.min(.98,(strength*.42)+(noise*.22));
+    const size=cell*(.55+hash(x+19,y+31)*.45);
+    ctx.fillStyle="rgba(2,8,12,"+alpha.toFixed(3)+")";
+    ctx.fillRect(x*cell,y*cell,size,size);
+   }
+  }
   queued=false;
  }
- function schedule(){if(queued)return;queued=true;requestAnimationFrame(update)}
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(draw)}
  window.addEventListener("scroll",schedule,{passive:true});
- window.addEventListener("resize",schedule,{passive:true});
- window.addEventListener("orientationchange",schedule,{passive:true});
- update();
+ window.addEventListener("resize",resize,{passive:true});
+ window.addEventListener("orientationchange",resize,{passive:true});
+ resize();
 })();
 </script>
 
