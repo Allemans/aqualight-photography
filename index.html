@@ -281,6 +281,19 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
  }
 }
 
+
+/* Keep moving section titles clear of the gallery and the images below */
+.section-head{position:relative;z-index:2;isolation:isolate;margin-bottom:58px;padding-bottom:10px}
+.section-head h2{position:relative;z-index:2}
+.gallery .grid{position:relative;z-index:1;clear:both}
+.intro{position:relative;z-index:1}
+.intro .session-details{position:relative;z-index:1}
+@media(max-width:760px){
+ .section-head{margin-bottom:52px;padding-bottom:12px}
+ .section-head h2{margin-bottom:0}
+ .gallery .grid{margin-top:0}
+}
+
 </style>
 </head>
 <body>
@@ -420,7 +433,7 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
  const selectors=[
   ".brand",".nav a",
   ".hero-copy .eyebrow",".hero h1",".hero-copy p",".hero-copy .cta",
-  ".intro .eyebrow",".intro p",
+  ".intro .eyebrow",".intro h2",".intro p",
   ".section-head .eyebrow",".section-head h2",".section-head p",
   ".tile-label",
   ".statement h2",".statement p",
@@ -428,14 +441,15 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
   ".foot span"
  ];
  const nodes=[...new Set(selectors.flatMap(s=>[...document.querySelectorAll(s)]))];
- // Each text layer gets a distinct drift rate; the photo and page flow remain independent.
- nodes.forEach((el,i)=>{el.dataset.typeDrift=(.075+(i%5)*.026).toFixed(3)});
  let queued=false;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const update=()=>{
-  const y=window.scrollY;
-  nodes.forEach(el=>{
-   const rate=Number(el.dataset.typeDrift)||.1;
-   el.style.transform="translate3d(0,"+(y*rate)+"px,0)";
+  const vh=window.innerHeight||800;
+  nodes.forEach((el,i)=>{
+   const rect=el.getBoundingClientRect();
+   const center=rect.top+rect.height/2;
+   const offset=clamp((vh*.52-center)*(.045+(i%4)*.008),-16,16);
+   el.style.transform="translate3d(0,"+offset.toFixed(1)+"px,0)";
   });
   queued=false;
  };
