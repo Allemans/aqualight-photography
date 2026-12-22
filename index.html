@@ -183,6 +183,40 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
  .motion-ready .motion-reveal{opacity:1;transform:none;transition:none}
  .hero-photo img{transform:none;will-change:auto}
 }
+
+/* Floating, dimensional typography over the hero and spring photograph */
+.hero-copy{will-change:transform}
+.hero h1{
+  background:linear-gradient(112deg,#f3f6f1 0%,#c3d9d6 38%,#e9e3d4 72%,#d4e6e2 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 2px 1px rgba(2,9,13,.16),0 8px 24px rgba(0,8,13,.38),0 18px 48px rgba(0,0,0,.2);
+  filter:drop-shadow(0 3px 8px rgba(0,12,18,.3));
+}
+.hero-copy .eyebrow{
+  color:#b9e1dc;
+  text-shadow:0 2px 10px rgba(0,0,0,.8),0 0 22px rgba(112,190,188,.2);
+}
+.hero-copy p{
+  color:rgba(239,245,241,.94);
+  text-shadow:0 2px 3px rgba(0,0,0,.72),0 7px 20px rgba(0,0,0,.46);
+}
+.intro>div,.intro .session-details{will-change:transform}
+.intro .eyebrow{
+  color:#c0e2dc;
+  text-shadow:0 2px 9px rgba(0,0,0,.85),0 0 18px rgba(112,190,188,.22);
+}
+.intro .session-details p{
+  color:rgba(247,248,242,.96);
+  text-shadow:0 2px 3px rgba(0,0,0,.82),0 8px 22px rgba(0,0,0,.56);
+}
+@media(max-width:760px){
+  .hero h1{filter:drop-shadow(0 3px 7px rgba(0,12,18,.38))}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-copy,.intro>div,.intro .session-details{transform:none!important;will-change:auto}
+}
+
 </style>
 </head>
 <body>
@@ -311,6 +345,38 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
    });
   },{passive:true});
  }
+})();
+</script>
+
+
+<script>
+(()=> {
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduce)return;
+ const hero=document.querySelector(".hero");
+ const heroCopy=document.querySelector(".hero-copy");
+ const intro=document.querySelector(".intro");
+ if(!hero||!heroCopy||!intro)return;
+ let queued=false;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const update=()=>{
+   const heroDistance=clamp(window.scrollY,0,hero.offsetHeight);
+   heroCopy.style.transform="translate3d(0,"+(-heroDistance*.035)+"px,0)";
+   const introRect=intro.getBoundingClientRect();
+   const introDrift=clamp((window.innerHeight-introRect.top)*.022,0,22);
+   intro.querySelectorAll(":scope > div").forEach((el,i)=>{
+     el.style.transform="translate3d(0,"+(introDrift*(i===0?.72:1))+"px,0)";
+   });
+   queued=false;
+ };
+ const requestUpdate=()=>{
+   if(queued)return;
+   queued=true;
+   requestAnimationFrame(update);
+ };
+ window.addEventListener("scroll",requestUpdate,{passive:true});
+ window.addEventListener("resize",requestUpdate,{passive:true});
+ update();
 })();
 </script>
 
