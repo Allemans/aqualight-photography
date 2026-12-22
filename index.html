@@ -146,7 +146,7 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 <main id="top">
 <section class="hero">
 <div class="hero-photo"><img src="https://static.wixstatic.com/media/9cc2f3_3ced276ccb174defa63ec3a0cf706a0a~mv2.jpg" alt="Artistic underwater portrait in a Florida freshwater spring"></div>
-<div class="wrap hero-copy"><div class="eyebrow">Freshwater springs · Cave systems · Oceans</div><h1>Underwater Photography &amp; Portraits</h1><p>From crystal-clear springs to hidden cave systems and open oceans, discover the beauty of the underwater world.</p><button class="sound-entry" id="hero-sound-start" type="button" aria-label="Start background music and explore the portfolio"><span class="sound-entry-icon" aria-hidden="true">▶</span><span>Enter with sound</span></button><a class="cta" href="#work">Explore the portfolio</a></div><div class="scroll">Scroll to explore</div>
+<div class="wrap hero-copy"><div class="eyebrow">Freshwater springs · Cave systems · Oceans</div><h1>Underwater Photography &amp; Portraits</h1><p>From crystal-clear springs to hidden cave systems and open oceans, discover the beauty of the underwater world.</p><a class="cta" href="#work">Explore the portfolio</a></div><div class="scroll">Scroll to explore</div>
 </section>
 <section class="intro wrap" id="approach"><div><div class="eyebrow">Florida springs</div></div><div class="session-details"><p>Locations are selected based on water conditions. Beginner-friendly sessions are available, with no freediving experience required.</p></div></section>
 <section class="gallery wrap" id="work"><div class="section-head"><div><div class="eyebrow">Selected work</div><h2>Underwater stories</h2></div><p>Freshwater springs · Cave systems · Oceans</p></div>
@@ -196,47 +196,49 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
 </script>
 
 <audio id="site-soundtrack" preload="none" loop playsinline src="https://music.wixstatic.com/mp3/9cc2f3_a410a661645a4beb85dd258fef84e133.mp3"></audio>
-<button id="sound-control" type="button" hidden aria-label="Mute background music">Sound on</button>
+<button id="sound-control" type="button" hidden aria-label="Mute background music">Mute</button>
 <script>
 (()=>{
  const audio=document.getElementById("site-soundtrack");
  const control=document.getElementById("sound-control");
  const startButton=document.getElementById("hero-sound-start");
- const work=document.getElementById("work");
+ const work=document.getElem<script>
+(()=>{
+ const audio=document.getElementById("site-soundtrack");
+ const control=document.getElementById("sound-control");
+ let attempted=false;
  audio.volume=0.7;
  const update=()=>{
-   const playing=!audio.paused&&!audio.muted;
-   control.textContent=playing?"Sound on":"Sound off";
-   control.setAttribute("aria-label",playing?"Pause background music":"Resume background music");
+   const muted=audio.muted;
+   control.textContent=muted?"Unmute":"Mute";
+   control.setAttribute("aria-label",muted?"Unmute background music":"Mute background music");
  };
- const play=()=>{
-   audio.play().then(()=>{control.hidden=false;update();}).catch(()=>{
+ const startOnScroll=()=>{
+   if(attempted)return;
+   attempted=true;
+   audio.play().then(()=>{
      control.hidden=false;
-     control.textContent="Tap for sound";
-     control.setAttribute("aria-label","Enable background music");
+     update();
+   }).catch(()=>{
+     attempted=false;
    });
  };
- startButton.addEventListener("click",()=>{
-   play();
-   work.scrollIntoView({behavior:"smooth",block:"start"});
- });
+ // Start on the user's first actual scroll gesture; do not navigate or scroll programmatically.
+ document.addEventListener("touchmove",startOnScroll,{passive:true,once:true});
+ document.addEventListener("wheel",startOnScroll,{passive:true,once:true});
+ control.addEventListener("pointerdown",e=>e.stopPropagation(),{capture:true});
+ control.addEventListener("touchstart",e=>e.stopPropagation(),{capture:true,passive:true});
  control.addEventListener("click",e=>{
    e.preventDefault();
    e.stopPropagation();
    e.stopImmediatePropagation();
-   if(audio.paused){play();return;}
-   audio.pause();
-   control.textContent="Sound off";
-   control.setAttribute("aria-label","Resume background music");
+   audio.muted=!audio.muted;
+   update();
  });
- audio.addEventListener("play",()=>{control.hidden=false;control.textContent="Sound on";control.setAttribute("aria-label","Pause background music");});
- audio.addEventListener("pause",()=>{control.textContent="Sound off";control.setAttribute("aria-label","Resume background music");});
- // Keep soundtrack controls isolated from the hero and page navigation.
- control.addEventListener("pointerdown",e=>{e.stopPropagation();},{capture:true});
- control.addEventListener("touchstart",e=>{e.stopPropagation();},{capture:true,passive:true});
- audio.addEventListener("play",()=>{control.hidden=false;update();});
- audio.addEventListener("pause",update);
+ audio.addEventListener("play",()=>{
+   control.hidden=false;
+   update();
+ });
  audio.addEventListener("volumechange",update);
 })();
 </script>
-</body></html>
