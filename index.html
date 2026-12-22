@@ -418,6 +418,26 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
  }
 }
 
+
+/* Hero title: match the pale aqua section-label color, with lighter typography */
+.hero-copy h1{
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;
+  font-size:clamp(42px,9.2vw,64px)!important;
+  font-weight:300!important;
+  line-height:1.08!important;
+  letter-spacing:-.045em!important;
+  color:#b8d7d5!important;
+  background:none!important;
+  -webkit-background-clip:border-box!important;
+  background-clip:border-box!important;
+  -webkit-text-fill-color:#b8d7d5!important;
+  text-shadow:1px 2px 0 rgba(0,0,0,.82),2px 3px 3px rgba(0,0,0,.48)!important;
+  filter:none!important;
+}
+@media(max-width:760px){
+ .hero-copy h1{font-size:clamp(39px,9.2vw,58px)!important;line-height:1.08!important;letter-spacing:-.045em!important}
+}
+
 </style>
 </head>
 <body>
@@ -425,7 +445,7 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 <main id="top">
 <section class="hero">
 <div class="hero-photo"><img src="https://static.wixstatic.com/media/9cc2f3_3ced276ccb174defa63ec3a0cf706a0a~mv2.jpg" alt="Artistic underwater portrait in a Florida freshwater spring"></div>
-<div class="wrap hero-copy"><div class="eyebrow">Freshwater springs · Cave systems · Oceans</div><h1>Underwater Photography &amp; Portraits</h1><p>From crystal-clear springs to hidden cave systems and open oceans, discover the beauty of the underwater world.</p><a class="cta" href="#work">Explore the portfolio</a></div><div class="scroll">Scroll to explore</div>
+<div class="wrap hero-copy"><div class="eyebrow">Freshwater springs · Cave systems · Oceans</div><h1>Photography &amp; Portraits</h1><p>From crystal-clear springs to hidden cave systems and open oceans, discover the beauty of the underwater world.</p><a class="cta" href="#work">Explore the portfolio</a></div><div class="scroll">Scroll to explore</div>
 </section>
 <section class="intro wrap" id="approach"><div><div class="eyebrow">Florida springs</div></div><div class="session-details"><p>Locations are selected based on water conditions. Beginner-friendly sessions are available, with no freediving experience required.</p></div></section>
 <section class="gallery wrap" id="work"><div class="section-head"><div><div class="eyebrow">Selected work</div><h2>Underwater stories</h2></div><p>Freshwater springs · Cave systems · Oceans</p></div>
