@@ -240,6 +240,47 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 }
 .tile-label{ text-shadow:0 2px 5px rgba(0,0,0,.9),0 5px 16px rgba(0,0,0,.72); }
 
+
+/* Refine headline depth: keep the face bright, with a narrow shadow at the letter edges */
+.hero h1{
+  color:#f0f4f1;
+  -webkit-text-fill-color:transparent;
+  background:linear-gradient(112deg,#f5f7f3 0%,#d8e7e2 42%,#f0e9dc 76%,#dcebe6 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  text-shadow:
+    0 1px 1px rgba(0,0,0,.52),
+    0 0 2px rgba(0,0,0,.42),
+    0 3px 5px rgba(0,0,0,.18);
+  filter:none;
+}
+.hero-copy .eyebrow,.hero-copy p,.hero-copy .cta,
+.intro .eyebrow,.intro p,
+.section-head .eyebrow,.section-head h2,.section-head p,
+.tile-label,.contact .eyebrow,.contact h2,.contact p,.contact .cta,
+.brand,.nav a,.foot span{
+  text-shadow:0 1px 3px rgba(0,0,0,.34),0 3px 9px rgba(0,0,0,.16);
+}
+.hero-copy .eyebrow,.intro .eyebrow,.section-head .eyebrow,.contact .eyebrow{
+  text-shadow:0 1px 4px rgba(0,0,0,.42);
+}
+.tile-label{text-shadow:0 1px 4px rgba(0,0,0,.62),0 3px 9px rgba(0,0,0,.25)}
+/* Lift the photograph and remove the heavy dark wash from the hero */
+.hero-photo img{filter:brightness(.96) saturate(1.02)}
+.hero:after{
+ background:
+  linear-gradient(90deg,rgba(3,10,15,.30),rgba(3,10,15,.015) 76%),
+  linear-gradient(0deg,rgba(3,10,15,.28),transparent 48%);
+}
+@media(max-width:760px){
+ .hero-photo img{filter:brightness(.96) saturate(1.02)}
+ .hero:after{
+  background:
+   linear-gradient(90deg,rgba(3,10,15,.24),rgba(3,10,15,.015) 88%),
+   linear-gradient(0deg,rgba(3,10,15,.24),transparent 42%);
+ }
+}
+
 </style>
 </head>
 <body>
