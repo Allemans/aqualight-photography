@@ -19,6 +19,15 @@ jobs:
         with:
           node-version: 22
 
+      - name: Ensure Cloudflare Pages project exists
+        run: |
+          if ! npx wrangler@4 pages project list --json | grep -q 'aqualight-photography'; then
+            npx wrangler@4 pages project create aqualight-photography --production-branch=main
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Deploy to Cloudflare Pages
         run: |
           npx wrangler@4 pages deploy . --project-name=aqualight-photography --branch=main
