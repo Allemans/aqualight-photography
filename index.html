@@ -93,7 +93,7 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
 }
 
 /* Discreet soundtrack control */
-#sound-control{position:fixed;right:22px;bottom:20px;z-index:30;border:1px solid rgba(220,245,241,.42);border-radius:999px;background:rgba(5,16,22,.58);backdrop-filter:blur(8px);color:#e8f0ed;padding:9px 13px;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}#sound-control[hidden]{display:none}
+#sound-control{position:fixed;right:22px;bottom:20px;z-index:9999;touch-action:manipulation;border:1px solid rgba(220,245,241,.42);border-radius:999px;background:rgba(5,16,22,.58);backdrop-filter:blur(8px);color:#e8f0ed;padding:9px 13px;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}#sound-control[hidden]{display:none}
 
 /* Softer hero typography and a more visible background image */
 .hero h1{font-size:clamp(46px,6.5vw,82px);font-weight:300;line-height:1.02;letter-spacing:-.035em;opacity:.9}
@@ -231,12 +231,9 @@ box.querySelector('.close').addEventListener('click',closeBox);box.addEventListe
  });
  audio.addEventListener("play",()=>{control.hidden=false;control.textContent="Sound on";control.setAttribute("aria-label","Pause background music");});
  audio.addEventListener("pause",()=>{control.textContent="Sound off";control.setAttribute("aria-label","Resume background music");});
- const intro=document.querySelector(".intro");
- const hero=document.querySelector(".hero");
- const unlockFromGesture=()=>{if(audio.paused)play();};
- [hero,intro].forEach(section=>{
-   if(section) section.addEventListener("touchstart",unlockFromGesture,{passive:true});
- });
+ // Keep soundtrack controls isolated from the hero and page navigation.
+ control.addEventListener("pointerdown",e=>{e.stopPropagation();},{capture:true});
+ control.addEventListener("touchstart",e=>{e.stopPropagation();},{capture:true,passive:true});
  audio.addEventListener("play",()=>{control.hidden=false;update();});
  audio.addEventListener("pause",update);
  audio.addEventListener("volumechange",update);
