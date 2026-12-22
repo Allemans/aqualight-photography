@@ -389,6 +389,35 @@ header{height:82px;display:flex;align-items:center;justify-content:space-between
     1px 2px 3px rgba(0,0,0,.38);
 }
 
+
+/* Clear silver letter face; the dark part belongs behind the letters, not on them */
+.hero h1{
+  color:#edf1f3;
+  background:none;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  -webkit-text-fill-color:#edf1f3;
+  text-shadow:
+    1px 2px 0 rgba(0,0,0,.88),
+    2px 3px 3px rgba(0,0,0,.68);
+  filter:none;
+}
+/* Reveal more of the photograph instead of laying a dark veil over it */
+.hero-photo img{filter:brightness(.94) saturate(1.02)}
+.hero:after{
+  background:
+    linear-gradient(90deg,rgba(3,10,15,.34),rgba(3,10,15,.025) 78%),
+    linear-gradient(0deg,rgba(3,10,15,.22),transparent 42%);
+}
+@media(max-width:760px){
+ .hero-photo img{filter:brightness(.96) saturate(1.04)}
+ .hero:after{
+  background:
+   linear-gradient(90deg,rgba(3,10,15,.28),rgba(3,10,15,.015) 88%),
+   linear-gradient(0deg,rgba(3,10,15,.18),transparent 40%);
+ }
+}
+
 </style>
 </head>
 <body>
